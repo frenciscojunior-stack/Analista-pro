@@ -1,0 +1,1874 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analista PRO 2.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --g: #00e676;
+  --g2: #69f0ae;
+  --r: #ff5252;
+  --y: #ffd740;
+  --dark: #060908;
+  --dark2: #0b100d;
+  --card: #0f1511;
+  --card2: #131a15;
+  --border: rgba(0,230,118,0.12);
+  --border2: rgba(0,230,118,0.25);
+  --text: #c8dece;
+  --muted: #4d6b54;
+  --muted2: #7a9e82;
+}
+
+body {
+  background: var(--dark);
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 0%, rgba(0,230,118,0.06) 0%, transparent 70%),
+    linear-gradient(rgba(0,230,118,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,230,118,0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 50px 50px, 50px 50px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── LAYOUT ── */
+.app { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+
+/* Sidebar */
+.sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  background: var(--dark2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  overflow-y: auto;
+  transition: transform 0.3s ease;
+  z-index: 100;
+}
+
+.sidebar-header {
+  padding: 28px 20px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px;
+  letter-spacing: 3px;
+  color: #fff;
+}
+.logo span { color: var(--g); }
+
+.logo-sub {
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.sidebar-section {
+  padding: 16px 20px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.history-list { padding: 0 12px 12px; flex: 1; }
+
+.history-item {
+  padding: 10px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+  border: 1px solid transparent;
+  margin-bottom: 4px;
+}
+
+.history-item:hover { background: rgba(0,230,118,0.05); border-color: var(--border); }
+.history-item.active { background: rgba(0,230,118,0.08); border-color: var(--border2); }
+
+.hi-match {
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hi-date {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.hi-delete {
+  float: right;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.history-item:hover .hi-delete { opacity: 1; }
+
+.no-history {
+  padding: 16px 12px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Main */
+.main {
+  margin-left: 280px;
+  flex: 1;
+  padding: 40px 32px 80px;
+  max-width: calc(100% - 280px);
+}
+
+/* Search */
+.search-area { margin-bottom: 36px; }
+
+.search-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 42px;
+  letter-spacing: 2px;
+  color: #fff;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.search-title span { color: var(--g); }
+
+.search-sub {
+  font-size: 13px;
+  color: var(--muted2);
+  margin-bottom: 20px;
+}
+
+.search-row {
+  display: flex;
+  gap: 10px;
+  max-width: 700px;
+}
+
+.search-input {
+  flex: 1;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 15px 20px;
+  font-family: 'Barlow', sans-serif;
+  font-size: 15px;
+  color: #fff;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.search-input::placeholder { color: var(--muted); }
+.search-input:focus { border-color: var(--g); box-shadow: 0 0 0 3px rgba(0,230,118,0.07); }
+
+.btn-main {
+  background: var(--g);
+  color: #000;
+  border: none;
+  border-radius: 6px;
+  padding: 15px 26px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 17px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  white-space: nowrap;
+}
+.btn-main:hover { background: #00ff88; }
+.btn-main:active { transform: scale(0.97); }
+.btn-main:disabled { background: var(--muted); cursor: not-allowed; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; max-width: 700px; }
+
+.chip {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: 12px;
+  color: var(--muted2);
+  cursor: pointer;
+  font-family: 'Barlow', sans-serif;
+  transition: all 0.2s;
+}
+.chip:hover { border-color: var(--g); color: var(--g); background: rgba(0,230,118,0.05); }
+
+/* Loading */
+.loading-wrap {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 80px 0;
+}
+.loading-wrap.active { display: flex; }
+
+.loading-ball {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff 0%, #222 60%, #000 100%);
+  box-shadow: 0 0 30px rgba(0,230,118,0.3);
+  animation: spin 1.2s linear infinite, glow 2s ease-in-out infinite;
+  position: relative;
+}
+
+.loading-ball::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: var(--g);
+  animation: spin 0.8s linear infinite;
+}
+
+.loading-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  letter-spacing: 4px;
+  color: var(--g);
+}
+
+.loading-step {
+  font-size: 13px;
+  color: var(--muted2);
+  animation: blink 1.8s ease-in-out infinite;
+}
+
+.prog { width: 240px; height: 2px; background: var(--card2); border-radius: 1px; overflow: hidden; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, var(--g), var(--g2)); animation: progAnim 2.5s ease-in-out infinite; }
+
+/* Error */
+.error-box {
+  display: none;
+  background: rgba(255,82,82,0.07);
+  border: 1px solid rgba(255,82,82,0.25);
+  border-radius: 8px;
+  padding: 20px 24px;
+  color: #ff8a80;
+  font-size: 14px;
+  max-width: 700px;
+}
+.error-box.active { display: block; }
+
+/* ── RESULT ── */
+.result { display: none; }
+.result.active { display: block; }
+
+/* Match Banner */
+.match-banner {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 28px 32px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  position: relative;
+  overflow: hidden;
+}
+
+.match-banner::before {
+  content: '⚽';
+  position: absolute;
+  right: -20px; top: -20px;
+  font-size: 100px;
+  opacity: 0.04;
+}
+
+.match-teams-big {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(32px, 5vw, 52px);
+  letter-spacing: 2px;
+  color: #fff;
+  line-height: 1;
+}
+.match-vs-big { color: var(--g); margin: 0 10px; font-size: 0.65em; }
+
+.match-info-right { text-align: right; }
+.match-comp { font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--g); }
+.match-when { font-size: 13px; color: var(--muted2); margin-top: 4px; }
+
+/* Grid de cards */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 22px;
+  transition: border-color 0.2s;
+}
+.card:hover { border-color: var(--border2); }
+
+.card-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: var(--g);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Probabilidades */
+.prob-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.prob-label { font-size: 13px; font-weight: 600; width: 80px; flex-shrink: 0; }
+.prob-bar-wrap { flex: 1; height: 8px; background: var(--card2); border-radius: 4px; overflow: hidden; }
+.prob-bar { height: 100%; border-radius: 4px; transition: width 1s ease; }
+.prob-bar.win1 { background: linear-gradient(90deg, var(--g), var(--g2)); }
+.prob-bar.draw { background: linear-gradient(90deg, var(--y), #ffab00); }
+.prob-bar.win2 { background: linear-gradient(90deg, #ff7043, var(--r)); }
+.prob-pct { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: #fff; width: 48px; text-align: right; }
+
+/* Forma recente — gráfico */
+.form-chart { display: flex; flex-direction: column; gap: 12px; }
+.form-team { display: flex; flex-direction: column; gap: 6px; }
+.form-team-name { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted2); }
+.form-dots { display: flex; gap: 6px; }
+
+.form-dot {
+  width: 34px; height: 34px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 14px;
+  letter-spacing: 1px;
+  font-weight: 700;
+  position: relative;
+}
+.form-dot.W { background: rgba(0,230,118,0.15); color: var(--g); border: 1px solid rgba(0,230,118,0.3); }
+.form-dot.D { background: rgba(255,215,64,0.1); color: var(--y); border: 1px solid rgba(255,215,64,0.25); }
+.form-dot.L { background: rgba(255,82,82,0.1); color: var(--r); border: 1px solid rgba(255,82,82,0.25); }
+
+.form-dot .tooltip {
+  display: none;
+  position: absolute;
+  bottom: 110%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1a2a1e;
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 10px;
+  white-space: nowrap;
+  color: var(--text);
+  z-index: 10;
+  font-family: 'Barlow', sans-serif;
+  font-weight: 400;
+}
+.form-dot:hover .tooltip { display: block; }
+
+/* Gol chart bar */
+.stat-bars { display: flex; flex-direction: column; gap: 10px; }
+.stat-bar-row { display: flex; align-items: center; gap: 10px; }
+.stat-bar-label { font-size: 12px; color: var(--muted2); width: 120px; flex-shrink: 0; }
+.stat-bar-track { flex: 1; height: 6px; background: var(--card2); border-radius: 3px; overflow: hidden; }
+.stat-bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--g), var(--g2)); transition: width 1s ease; }
+.stat-bar-val { font-size: 12px; font-weight: 600; color: #fff; width: 36px; text-align: right; }
+
+/* Odds table */
+.odds-table { width: 100%; border-collapse: collapse; }
+.odds-table th {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.odds-table td {
+  padding: 10px 8px;
+  font-size: 13px;
+  border-bottom: 1px solid rgba(0,230,118,0.05);
+  vertical-align: middle;
+}
+.odds-table tr:last-child td { border-bottom: none; }
+.odds-table .house { font-weight: 600; color: var(--text); }
+.odds-table .odd-val {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px;
+  color: #fff;
+}
+.odds-table .odd-val.best { color: var(--g); }
+.odd-badge {
+  display: inline-block;
+  background: rgba(0,230,118,0.12);
+  color: var(--g);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+/* Stats avançadas */
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.stat-item {
+  background: var(--card2);
+  border-radius: 8px;
+  padding: 14px;
+  text-align: center;
+}
+.stat-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  color: #fff;
+  line-height: 1;
+}
+.stat-num.green { color: var(--g); }
+.stat-num.yellow { color: var(--y); }
+.stat-num.red { color: var(--r); }
+.stat-unit { font-size: 10px; color: var(--muted2); margin-top: 4px; letter-spacing: 1px; text-transform: uppercase; }
+
+/* Veredito */
+.verdict-full {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 28px 32px;
+  margin-bottom: 20px;
+}
+
+.verdict-header {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 3px;
+  color: var(--g);
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+}
+
+.verdict-result-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: rgba(0,230,118,0.05);
+  border: 1px solid rgba(0,230,118,0.2);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  text-align: center;
+}
+
+.verdict-score {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 52px;
+  color: #fff;
+  letter-spacing: 4px;
+  line-height: 1;
+}
+
+.verdict-score-label {
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted2);
+  margin-top: 4px;
+}
+
+.verdict-divider { width: 1px; height: 60px; background: var(--border2); }
+
+.verdict-tip {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.6;
+  max-width: 340px;
+}
+
+/* Análise texto */
+.analysis-full {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 28px 32px;
+  margin-bottom: 20px;
+  line-height: 1.75;
+  font-size: 14.5px;
+}
+
+.analysis-full h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  letter-spacing: 2px;
+  color: var(--g);
+  margin: 24px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.analysis-full h2:first-child { margin-top: 0; }
+.analysis-full h3 { font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #fff; margin: 16px 0 8px; }
+.analysis-full p { margin-bottom: 8px; }
+.analysis-full ul { margin: 6px 0 10px 20px; }
+.analysis-full li { margin-bottom: 4px; }
+.analysis-full strong { color: #fff; font-weight: 600; }
+.analysis-full em { color: var(--g); font-style: normal; }
+
+/* Actions */
+.result-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.btn-sec {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 18px;
+  font-family: 'Barlow', sans-serif;
+  font-size: 13px;
+  color: var(--muted2);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-sec:hover { border-color: var(--g); color: var(--g); }
+
+
+/* ── MÓDULO DE ACERTOS ── */
+.nav-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+}
+.nav-tab {
+  padding: 10px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 0.2s, border-color 0.2s;
+  white-space: nowrap;
+}
+.nav-tab.active { color: var(--g); border-color: var(--g); }
+.nav-tab:hover { color: var(--text); }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Badge no histórico */
+.hi-badge {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 10px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.hi-badge.acerto { background: rgba(0,230,118,0.15); color: var(--g); }
+.hi-badge.erro { background: rgba(255,82,82,0.15); color: var(--r); }
+.hi-badge.parcial { background: rgba(255,215,64,0.15); color: var(--y); }
+.hi-badge.pendente { background: rgba(120,120,120,0.15); color: var(--muted2); }
+
+/* Registrar resultado */
+.reg-resultado-box {
+  background: rgba(0,230,118,0.04);
+  border: 1px dashed rgba(0,230,118,0.25);
+  border-radius: 8px;
+  padding: 20px 24px;
+  margin-bottom: 20px;
+}
+.reg-resultado-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--g);
+  margin-bottom: 12px;
+}
+.reg-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.reg-input {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-family: 'Barlow', sans-serif;
+  font-size: 15px;
+  color: #fff;
+  width: 120px;
+  outline: none;
+  text-align: center;
+}
+.reg-input:focus { border-color: var(--g); }
+.reg-input::placeholder { color: var(--muted); font-size: 13px; }
+.reg-sep { font-family: 'Bebas Neue', sans-serif; font-size: 24px; color: var(--muted2); }
+.btn-reg {
+  background: var(--g);
+  color: #000;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 20px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 15px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.btn-reg:hover { background: #00ff88; }
+
+.resultado-registrado {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.resultado-placar-real {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 38px;
+  color: #fff;
+  letter-spacing: 3px;
+}
+.resultado-status {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.resultado-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.badge-acerto { background: rgba(0,230,118,0.15); color: var(--g); border: 1px solid rgba(0,230,118,0.3); }
+.badge-parcial { background: rgba(255,215,64,0.12); color: var(--y); border: 1px solid rgba(255,215,64,0.25); }
+.badge-erro { background: rgba(255,82,82,0.1); color: var(--r); border: 1px solid rgba(255,82,82,0.2); }
+.resultado-detalhe { font-size: 12px; color: var(--muted2); }
+.btn-limpar-resultado {
+  background: transparent;
+  border: 1px solid rgba(255,82,82,0.3);
+  border-radius: 4px;
+  padding: 5px 12px;
+  font-size: 11px;
+  color: var(--r);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Barlow', sans-serif;
+}
+.btn-limpar-resultado:hover { background: rgba(255,82,82,0.08); }
+
+/* Dashboard de acertos */
+.acertos-page { padding: 8px 0; }
+
+.acertos-kpi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.kpi-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px 14px;
+  text-align: center;
+}
+.kpi-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 36px;
+  line-height: 1;
+  color: #fff;
+}
+.kpi-num.green { color: var(--g); }
+.kpi-num.yellow { color: var(--y); }
+.kpi-num.red { color: var(--r); }
+.kpi-label { font-size: 10px; color: var(--muted2); letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+
+.acertos-table-wrap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.acertos-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.acertos-table th {
+  background: var(--card2);
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+.acertos-table td {
+  padding: 12px 12px;
+  border-bottom: 1px solid rgba(0,230,118,0.04);
+  vertical-align: middle;
+}
+.acertos-table tr:last-child td { border-bottom: none; }
+.acertos-table tr:hover td { background: rgba(0,230,118,0.02); }
+.at-match { font-weight: 600; color: var(--text); }
+.at-pred { color: var(--muted2); font-size: 12px; }
+.at-real { font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: #fff; }
+
+.no-acertos {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Gráfico de pizza simples */
+.pizza-wrap {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.pizza-svg { flex-shrink: 0; }
+.pizza-legend { display: flex; flex-direction: column; gap: 8px; }
+.pizza-leg-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.pizza-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+
+/* Sidebar tabs */
+.sidebar-nav {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-nav-btn {
+  flex: 1;
+  padding: 10px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  transition: color 0.2s, border-color 0.2s;
+  font-family: 'Barlow', sans-serif;
+}
+.sidebar-nav-btn.active { color: var(--g); border-color: var(--g); }
+
+/* Mobile sidebar toggle */
+.sidebar-toggle {
+  display: none;
+  position: fixed;
+  top: 16px; left: 16px;
+  z-index: 200;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  width: 40px; height: 40px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 18px;
+  color: var(--g);
+}
+
+/* Animations */
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(0,230,118,0.2); }
+  50% { box-shadow: 0 0 40px rgba(0,230,118,0.5); }
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+@keyframes progAnim {
+  0% { width: 0; margin-left: 0; }
+  50% { width: 60%; margin-left: 20%; }
+  100% { width: 0; margin-left: 100%; }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fadeUp { animation: fadeUp 0.5s ease both; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  .main {
+    margin-left: 0;
+    max-width: 100%;
+    padding: 60px 16px 60px;
+  }
+  .sidebar-toggle { display: flex; }
+  .cards-grid { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .search-row { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+
+<div class="app">
+  <!-- Sidebar histórico -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">ANALISTA <span>PRO</span></div>
+      <div class="logo-sub">v2.1 — Rastreador de Acertos</div>
+    </div>
+    <div class="sidebar-nav">
+      <button class="sidebar-nav-btn active" onclick="switchSideTab('history')">📋 Histórico</button>
+      <button class="sidebar-nav-btn" onclick="switchSideTab('acertos')">🎯 Acertos</button>
+    </div>
+    <!-- Aba Histórico -->
+    <div id="sideHistory" style="flex:1;overflow-y:auto">
+      <div class="history-list" id="historyList">
+        <div class="no-history" id="noHistory">Nenhuma análise ainda</div>
+      </div>
+    </div>
+    <!-- Aba Acertos (mini resumo) -->
+    <div id="sideAcertos" style="display:none;padding:16px;flex:1;overflow-y:auto">
+      <div id="sideAcertosContent">
+        <div style="color:var(--muted);font-size:13px;text-align:center;padding:20px 0">
+          Registre resultados<br>para ver o balanço
+        </div>
+      </div>
+      <button class="btn-sec" style="width:100%;margin-top:12px;text-align:center" onclick="showAcertosPage()">Ver Dashboard Completo</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- Search -->
+    <div class="search-area fadeUp">
+      <div class="search-title">ANÁLISE <span>PRÉ-JOGO</span></div>
+      <div class="search-sub">IA com busca em tempo real · Dados reais · Análise profissional</div>
+      <div class="search-row">
+        <input class="search-input" id="matchInput" type="text"
+          placeholder="Ex: Flamengo x Palmeiras — Brasileirão" autocomplete="off" />
+        <button class="btn-main" id="analyzeBtn" onclick="analyze()">ANALISAR</button>
+      </div>
+      <div class="chips">
+        <span style="font-size:11px;color:var(--muted);align-self:center">Exemplos:</span>
+        <button class="chip" onclick="setEx('Flamengo x Palmeiras — Brasileirão')">Fla × Pal</button>
+        <button class="chip" onclick="setEx('Real Madrid x Barcelona — La Liga')">El Clásico</button>
+        <button class="chip" onclick="setEx('Manchester City x Arsenal — Premier League')">City × Arsenal</button>
+        <button class="chip" onclick="setEx('São Paulo x Corinthians — Paulistão')">Majestoso</button>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-wrap" id="loadingWrap">
+      <div class="loading-ball"></div>
+      <div class="loading-title">ANALISANDO PARTIDA</div>
+      <div class="prog"><div class="prog-fill"></div></div>
+      <div class="loading-step" id="loadingStep">Coletando dados em tempo real...</div>
+    </div>
+
+    <!-- Error -->
+    <div class="error-box" id="errorBox"></div>
+
+    <!-- Result -->
+    <div class="result" id="result">
+
+      <!-- Banner -->
+      <div class="match-banner fadeUp">
+        <div class="match-teams-big" id="rTeams"></div>
+        <div class="match-info-right">
+          <div class="match-comp" id="rComp"></div>
+          <div class="match-when" id="rWhen">Análise gerada agora</div>
+        </div>
+      </div>
+
+      <!-- Row 1: Probabilidades + Forma -->
+      <div class="cards-grid fadeUp">
+
+        <!-- Probabilidades -->
+        <div class="card">
+          <div class="card-title">📊 PROBABILIDADES</div>
+          <div id="probContent">
+            <div class="prob-row">
+              <div class="prob-label" id="prob-label1">Time 1</div>
+              <div class="prob-bar-wrap"><div class="prob-bar win1" id="prob-bar1" style="width:0%"></div></div>
+              <div class="prob-pct" id="prob-pct1">—</div>
+            </div>
+            <div class="prob-row">
+              <div class="prob-label">Empate</div>
+              <div class="prob-bar-wrap"><div class="prob-bar draw" id="prob-bar2" style="width:0%"></div></div>
+              <div class="prob-pct" id="prob-pct2">—</div>
+            </div>
+            <div class="prob-row">
+              <div class="prob-label" id="prob-label3">Time 2</div>
+              <div class="prob-bar-wrap"><div class="prob-bar win2" id="prob-bar3" style="width:0%"></div></div>
+              <div class="prob-pct" id="prob-pct3">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Forma recente -->
+        <div class="card">
+          <div class="card-title">📈 FORMA RECENTE (últimos 5)</div>
+          <div class="form-chart" id="formChart">
+            <div style="color:var(--muted);font-size:13px">Aguardando análise...</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Row 2: Stats avançadas -->
+      <div class="cards-grid fadeUp">
+
+        <!-- Gols & Mercados -->
+        <div class="card">
+          <div class="card-title">⚽ PROJEÇÃO DE GOLS</div>
+          <div class="stat-bars" id="goalStats">
+            <div class="stat-bar-row">
+              <div class="stat-bar-label">Média gols/jogo</div>
+              <div class="stat-bar-track"><div class="stat-bar-fill" id="bar-goals" style="width:0%"></div></div>
+              <div class="stat-bar-val" id="val-goals">—</div>
+            </div>
+            <div class="stat-bar-row">
+              <div class="stat-bar-label">Prob. Over 2.5</div>
+              <div class="stat-bar-track"><div class="stat-bar-fill" id="bar-over" style="width:0%"></div></div>
+              <div class="stat-bar-val" id="val-over">—</div>
+            </div>
+            <div class="stat-bar-row">
+              <div class="stat-bar-label">Prob. BTTS</div>
+              <div class="stat-bar-track"><div class="stat-bar-fill" id="bar-btts" style="width:0%"></div></div>
+              <div class="stat-bar-val" id="val-btts">—</div>
+            </div>
+          </div>
+          <div class="stats-grid" style="margin-top:16px" id="golsGrid">
+            <div class="stat-item">
+              <div class="stat-num green" id="sg-total">—</div>
+              <div class="stat-unit">Gols esperados</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num" id="sg-placar">—</div>
+              <div class="stat-unit">Placar mais provável</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cartões & Escanteios -->
+        <div class="card">
+          <div class="card-title">🟨 CARTÕES & ESCANTEIOS</div>
+          <div class="stats-grid" id="cardsGrid">
+            <div class="stat-item">
+              <div class="stat-num yellow" id="sc-am1">—</div>
+              <div class="stat-unit" id="sc-am1-label">Amarelos (time 1)</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num yellow" id="sc-am2">—</div>
+              <div class="stat-unit" id="sc-am2-label">Amarelos (time 2)</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num red" id="sc-vm1">—</div>
+              <div class="stat-unit" id="sc-vm1-label">Vermelhos (time 1)</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num red" id="sc-vm2">—</div>
+              <div class="stat-unit" id="sc-vm2-label">Vermelhos (time 2)</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num" id="sc-esc1">—</div>
+              <div class="stat-unit" id="sc-esc1-label">Escanteios (time 1)</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num" id="sc-esc2">—</div>
+              <div class="stat-unit" id="sc-esc2-label">Escanteios (time 2)</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Odds -->
+      <div class="card fadeUp" style="margin-bottom:16px">
+        <div class="card-title">💰 ODDS DAS CASAS DE APOSTAS</div>
+        <table class="odds-table" id="oddsTable">
+          <thead>
+            <tr>
+              <th>Casa</th>
+              <th id="odds-th1">Time 1</th>
+              <th>Empate</th>
+              <th id="odds-th2">Time 2</th>
+            </tr>
+          </thead>
+          <tbody id="oddsBody">
+            <tr><td colspan="4" style="color:var(--muted);padding:16px 8px">Aguardando análise...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Veredito -->
+      <div class="verdict-full fadeUp">
+        <div class="verdict-header">🎯 VEREDITO DO ANALISTA</div>
+        <div class="verdict-result-box">
+          <div>
+            <div class="verdict-score" id="v-score">— × —</div>
+            <div class="verdict-score-label">Placar mais provável</div>
+          </div>
+          <div class="verdict-divider"></div>
+          <div class="verdict-tip" id="v-tip">Aguardando análise...</div>
+        </div>
+        <div id="v-text" style="font-size:14.5px;line-height:1.75;color:var(--text)"></div>
+      </div>
+
+      <!-- Análise completa -->
+      <div class="analysis-full fadeUp" id="analysisText"></div>
+
+      <!-- Actions -->
+      <div class="result-actions">
+        <button class="btn-sec" onclick="newAnalysis()">⟵ Nova análise</button>
+        <button class="btn-sec" id="copyBtn" onclick="copyAnalysis()">📋 Copiar análise</button>
+        <button class="btn-sec" onclick="showAcertosPage()">📊 Dashboard de Acertos</button>
+      </div>
+
+      <!-- Registrar Resultado Real -->
+      <div class="reg-resultado-box" id="regResultadoBox" style="margin-top:16px">
+        <div class="reg-resultado-title">⚽ Registrar Resultado Real da Partida</div>
+        <div id="regResultadoForm">
+          <div class="reg-row">
+            <input class="reg-input" id="regGol1" type="number" min="0" max="20" placeholder="0" />
+            <span class="reg-sep">×</span>
+            <input class="reg-input" id="regGol2" type="number" min="0" max="20" placeholder="0" />
+            <button class="btn-reg" onclick="registrarResultado()">SALVAR RESULTADO</button>
+          </div>
+          <div style="margin-top:8px;font-size:12px;color:var(--muted2)">
+            Digite o placar final e salve para medir o acerto desta análise
+          </div>
+        </div>
+        <div id="regResultadoMostrar" style="display:none"></div>
+      </div>
+
+    </div><!-- /result -->
+
+    <!-- Dashboard de Acertos (página) -->
+    <div id="acertosPage" style="display:none">
+      <div class="match-banner fadeUp" style="cursor:pointer" onclick="fecharAcertosPage()">
+        <div style="display:flex;align-items:center;gap:12px">
+          <span style="font-size:20px;color:var(--g)">←</span>
+          <div>
+            <div style="font-family:Bebas Neue,sans-serif;font-size:28px;letter-spacing:2px;color:#fff">DASHBOARD DE ACERTOS</div>
+            <div style="font-size:12px;color:var(--muted2)">Clique para voltar às análises</div>
+          </div>
+        </div>
+      </div>
+      <div class="acertos-page" id="acertosPageContent"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+// ── HISTORY (localStorage) ──
+const HISTORY_KEY = 'analista_pro_history';
+
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch { return []; }
+}
+
+function saveHistory(items) {
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(items));
+}
+
+function addToHistory(match, data) {
+  const items = getHistory();
+  const entry = {
+    id: Date.now(),
+    match,
+    date: new Date().toLocaleDateString('pt-BR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }),
+    data
+  };
+  items.unshift(entry);
+  if (items.length > 20) items.pop();
+  saveHistory(items);
+  renderHistory();
+  // Definir como análise ativa para registro de resultado
+  currentAnalysisId = entry.id;
+  limparResultado();
+}
+
+function renderHistory() {
+  const items = getHistory();
+  const list = document.getElementById('historyList');
+  const noH = document.getElementById('noHistory');
+
+  if (items.length === 0) {
+    noH.style.display = 'block';
+    list.querySelectorAll('.history-item').forEach(e => e.remove());
+    return;
+  }
+  noH.style.display = 'none';
+  list.querySelectorAll('.history-item').forEach(e => e.remove());
+
+  items.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'history-item' + (item.id === currentAnalysisId ? ' active' : '');
+    div.dataset.id = item.id;
+    const res = item.resultado;
+    let badge = '';
+    if (res?.acerto) {
+      const cls = res.acerto.status === 'acerto' ? 'acerto' : res.acerto.status === 'parcial' ? 'parcial' : 'erro';
+      badge = `<span class="hi-badge ${cls}">${res.acerto.icon}</span>`;
+    } else {
+      badge = '<span class="hi-badge pendente">•</span>';
+    }
+    div.innerHTML = `
+      <span class="hi-delete" onclick="deleteHistory(event, ${item.id})">✕</span>
+      <div class="hi-match">${item.match.replace(/—.*/,'').trim()}${badge}</div>
+      <div class="hi-date">${item.date}${res ? ' · ' + (res.placarReal||'') : ''}</div>
+    `;
+    div.addEventListener('click', () => loadFromHistory(item));
+    list.appendChild(div);
+  });
+}
+
+function deleteHistory(e, id) {
+  e.stopPropagation();
+  const items = getHistory().filter(i => i.id !== id);
+  saveHistory(items);
+  renderHistory();
+}
+
+function loadFromHistory(item) {
+  document.getElementById('matchInput').value = item.match;
+  renderResult(item.data, item.match);
+  document.getElementById('result').classList.add('active');
+  document.getElementById('acertosPage').style.display = 'none';
+  restoreResultado(item.id);
+  if (window.innerWidth <= 768) closeSidebar();
+}
+
+// ── SIDEBAR ──
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+// ── UTILS ──
+function setEx(text) {
+  document.getElementById('matchInput').value = text;
+  document.getElementById('matchInput').focus();
+}
+
+function newAnalysis() {
+  document.getElementById('result').classList.remove('active');
+  document.getElementById('acertosPage').style.display = 'none';
+  document.getElementById('errorBox').classList.remove('active');
+  document.getElementById('matchInput').value = '';
+  document.getElementById('matchInput').focus();
+  currentAnalysisId = null;
+}
+
+function copyAnalysis() {
+  const text = document.getElementById('analysisText').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✅ Copiado!';
+    setTimeout(() => btn.textContent = '📋 Copiar análise', 2000);
+  });
+}
+
+// ── LOADING ──
+const STEPS = [
+  'Coletando dados do confronto na web...',
+  'Analisando forma recente dos times...',
+  'Verificando desfalques e suspensões...',
+  'Consultando histórico H2H...',
+  'Calculando probabilidades...',
+  'Estimando odds e mercados...',
+  'Gerando análise profissional...',
+];
+let stepTimer;
+
+function showLoading() {
+  document.getElementById('loadingWrap').classList.add('active');
+  document.getElementById('result').classList.remove('active');
+  document.getElementById('errorBox').classList.remove('active');
+  document.getElementById('analyzeBtn').disabled = true;
+  let i = 0;
+  document.getElementById('loadingStep').textContent = STEPS[0];
+  stepTimer = setInterval(() => {
+    i = (i + 1) % STEPS.length;
+    document.getElementById('loadingStep').textContent = STEPS[i];
+  }, 2400);
+}
+
+function hideLoading() {
+  clearInterval(stepTimer);
+  document.getElementById('loadingWrap').classList.remove('active');
+  document.getElementById('analyzeBtn').disabled = false;
+}
+
+// ── RENDER ──
+function renderResult(data, matchQuery) {
+  // Teams
+  const q = matchQuery.replace(/—.*/, '').trim();
+  const parts = q.split(/\s+[xX×vs]\s+/i);
+  const t1 = parts[0]?.trim() || 'Time 1';
+  const t2 = parts[1]?.trim() || 'Time 2';
+  const comp = matchQuery.includes('—') ? matchQuery.split('—')[1].trim() : '';
+
+  document.getElementById('rTeams').innerHTML =
+    `${t1} <span class="match-vs-big">×</span> ${t2}`;
+  document.getElementById('rComp').textContent = comp;
+  document.getElementById('rWhen').textContent = 'Análise gerada em ' +
+    new Date().toLocaleDateString('pt-BR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+
+  // Probabilidades
+  const p = data.probabilities || { home: 45, draw: 28, away: 27 };
+  document.getElementById('prob-label1').textContent = t1;
+  document.getElementById('prob-label3').textContent = t2;
+  setTimeout(() => {
+    document.getElementById('prob-bar1').style.width = p.home + '%';
+    document.getElementById('prob-bar2').style.width = p.draw + '%';
+    document.getElementById('prob-bar3').style.width = p.away + '%';
+  }, 100);
+  document.getElementById('prob-pct1').textContent = p.home + '%';
+  document.getElementById('prob-pct2').textContent = p.draw + '%';
+  document.getElementById('prob-pct3').textContent = p.away + '%';
+
+  // Forma recente
+  const fc = document.getElementById('formChart');
+  const f1 = data.form?.home || [];
+  const f2 = data.form?.away || [];
+  fc.innerHTML = '';
+
+  function formTeamHTML(name, results) {
+    if (!results.length) return '';
+    const dots = results.map(r => {
+      const cls = r.result === 'W' ? 'W' : r.result === 'D' ? 'D' : 'L';
+      return `<div class="form-dot ${cls}">${r.result}<div class="tooltip">${r.opponent || ''} ${r.score || ''}</div></div>`;
+    }).join('');
+    return `<div class="form-team">
+      <div class="form-team-name">${name}</div>
+      <div class="form-dots">${dots}</div>
+    </div>`;
+  }
+
+  fc.innerHTML = formTeamHTML(t1, f1) + formTeamHTML(t2, f2);
+  if (!f1.length && !f2.length) fc.innerHTML = '<div style="color:var(--muted);font-size:13px">Dados não disponíveis</div>';
+
+  // Gols
+  const g = data.goals || {};
+  const goalsPerGame = g.avg || 2.4;
+  const overPct = g.over25 || 55;
+  const bttsPct = g.btts || 48;
+  const barGoals = Math.min((goalsPerGame / 5) * 100, 100);
+
+  setTimeout(() => {
+    document.getElementById('bar-goals').style.width = barGoals + '%';
+    document.getElementById('bar-over').style.width = overPct + '%';
+    document.getElementById('bar-btts').style.width = bttsPct + '%';
+  }, 200);
+  document.getElementById('val-goals').textContent = goalsPerGame.toFixed(1);
+  document.getElementById('val-over').textContent = overPct + '%';
+  document.getElementById('val-btts').textContent = bttsPct + '%';
+  document.getElementById('sg-total').textContent = g.expected || '2.3';
+  document.getElementById('sg-placar').textContent = g.likelyScore || '1-0';
+
+  // Cartões & Escanteios
+  const c = data.cards || {};
+  const e = data.corners || {};
+  document.getElementById('sc-am1').textContent = c.yellow1 ?? '—';
+  document.getElementById('sc-am2').textContent = c.yellow2 ?? '—';
+  document.getElementById('sc-vm1').textContent = c.red1 ?? '—';
+  document.getElementById('sc-vm2').textContent = c.red2 ?? '—';
+  document.getElementById('sc-esc1').textContent = e.home ?? '—';
+  document.getElementById('sc-esc2').textContent = e.away ?? '—';
+  document.getElementById('sc-am1-label').textContent = `Amarelos ${t1}`;
+  document.getElementById('sc-am2-label').textContent = `Amarelos ${t2}`;
+  document.getElementById('sc-vm1-label').textContent = `Vermelhos ${t1}`;
+  document.getElementById('sc-vm2-label').textContent = `Vermelhos ${t2}`;
+  document.getElementById('sc-esc1-label').textContent = `Escanteios ${t1}`;
+  document.getElementById('sc-esc2-label').textContent = `Escanteios ${t2}`;
+
+  // Odds
+  document.getElementById('odds-th1').textContent = t1;
+  document.getElementById('odds-th2').textContent = t2;
+  const odds = data.odds || [];
+  const tbody = document.getElementById('oddsBody');
+  if (odds.length) {
+    // Find best odds per column
+    const bestHome = Math.max(...odds.map(o => parseFloat(o.home) || 0));
+    const bestDraw = Math.max(...odds.map(o => parseFloat(o.draw) || 0));
+    const bestAway = Math.max(...odds.map(o => parseFloat(o.away) || 0));
+    tbody.innerHTML = odds.map(o => `
+      <tr>
+        <td class="house">${o.house}</td>
+        <td class="odd-val ${parseFloat(o.home) === bestHome ? 'best' : ''}">${o.home}${parseFloat(o.home) === bestHome ? '<span class="odd-badge">MELHOR</span>' : ''}</td>
+        <td class="odd-val ${parseFloat(o.draw) === bestDraw ? 'best' : ''}">${o.draw}${parseFloat(o.draw) === bestDraw ? '<span class="odd-badge">MELHOR</span>' : ''}</td>
+        <td class="odd-val ${parseFloat(o.away) === bestAway ? 'best' : ''}">${o.away}${parseFloat(o.away) === bestAway ? '<span class="odd-badge">MELHOR</span>' : ''}</td>
+      </tr>`).join('');
+  } else {
+    tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);padding:16px 8px">Odds não disponíveis para este confronto</td></tr>';
+  }
+
+  // Veredito
+  const v = data.verdict || {};
+  document.getElementById('v-score').textContent = v.score || '1 × 0';
+  document.getElementById('v-tip').textContent = v.tip || '';
+  document.getElementById('v-text').innerHTML = mdToHtml(v.analysis || '');
+
+  // Análise completa
+  document.getElementById('analysisText').innerHTML = mdToHtml(data.fullAnalysis || '');
+
+  // Show
+  document.getElementById('result').classList.add('active');
+}
+
+function mdToHtml(text) {
+  return text
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>\n?)+/gs, m => `<ul>${m}</ul>`)
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/^(?!<[hup\/<])(.+)$/gm, '<p>$1</p>');
+}
+
+// ── ANALYZE ──
+async function analyze() {
+  const query = document.getElementById('matchInput').value.trim();
+  if (!query) { document.getElementById('matchInput').focus(); return; }
+
+  showLoading();
+
+  const parts = query.replace(/—.*/, '').split(/\s+[xX×vs]\s+/i);
+  const t1 = parts[0]?.trim() || 'Time 1';
+  const t2 = parts[1]?.trim() || 'Time 2';
+
+  const systemPrompt = `Você é um analista de futebol profissional de elite. Use as ferramentas de busca web para coletar informações REAIS e ATUAIS sobre o confronto solicitado.
+
+Após buscar as informações, responda SOMENTE com um JSON válido (sem texto antes ou depois, sem markdown) com esta estrutura exata:
+
+{
+  "probabilities": {
+    "home": <número inteiro 0-100, probabilidade vitória mandante>,
+    "draw": <número inteiro 0-100, probabilidade empate>,
+    "away": <número inteiro 0-100, probabilidade vitória visitante>
+  },
+  "form": {
+    "home": [
+      {"result": "W|D|L", "opponent": "nome do adversário", "score": "2-1"},
+      ... (últimos 5 jogos, mais recente primeiro)
+    ],
+    "away": [
+      {"result": "W|D|L", "opponent": "nome do adversário", "score": "0-1"},
+      ... (últimos 5 jogos, mais recente primeiro)
+    ]
+  },
+  "goals": {
+    "avg": <média de gols por jogo no confronto, ex: 2.4>,
+    "over25": <probabilidade Over 2.5 em %, ex: 58>,
+    "btts": <probabilidade ambas marcam em %, ex: 45>,
+    "expected": <gols esperados totais, ex: "2.3">,
+    "likelyScore": <placar mais provável, ex: "1-0">
+  },
+  "cards": {
+    "yellow1": <média amarelos por jogo do time 1, ex: "1.8">,
+    "yellow2": <média amarelos por jogo do time 2, ex: "2.1">,
+    "red1": <média vermelhos por jogo do time 1, ex: "0.1">,
+    "red2": <média vermelhos por jogo do time 2, ex: "0.2">
+  },
+  "corners": {
+    "home": <média escanteios por jogo time 1, ex: "5.2">,
+    "away": <média escanteios por jogo time 2, ex: "4.8">
+  },
+  "odds": [
+    {"house": "Bet365", "home": "2.10", "draw": "3.20", "away": "3.50"},
+    {"house": "Betano", "home": "2.05", "draw": "3.25", "away": "3.60"},
+    {"house": "Sportingbet", "home": "2.15", "draw": "3.10", "away": "3.40"},
+    {"house": "KTO", "home": "2.08", "draw": "3.30", "away": "3.55"},
+    {"house": "Pinnacle", "home": "2.12", "draw": "3.22", "away": "3.48"}
+  ],
+  "verdict": {
+    "score": "<placar mais provável, ex: 2-1>",
+    "tip": "<resumo direto em 2-3 frases do que esperar do jogo>",
+    "analysis": "<análise detalhada do veredito em markdown, 3-5 parágrafos>"
+  },
+  "fullAnalysis": "<análise completa em markdown com seções: ## Contexto da Partida, ## Momento das Equipes, ## Histórico H2H, ## Desfalques, ## Análise Tática, ## Estatísticas-Chave>"
+}
+
+IMPORTANTE:
+- Use dados REAIS buscados na web. Se não encontrar odds reais, estime com base nos dados.
+- As probabilidades devem somar 100.
+- Responda APENAS o JSON, sem nenhum texto adicional.
+- Toda análise em Português Brasileiro.`;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 8000,
+        system: systemPrompt,
+        tools: [{ type: "web_search_20250305", name: "web_search" }],
+        messages: [{
+          role: "user",
+          content: `Analise o confronto: ${query}\n\nTime 1 (mandante): ${t1}\nTime 2 (visitante): ${t2}\n\nBusque na web: forma recente, desfalques, histórico H2H, estatísticas de gols/cartões/escanteios e odds atuais. Retorne SOMENTE o JSON.`
+        }]
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error?.message || `Erro HTTP ${response.status}`);
+    }
+
+    const apiData = await response.json();
+
+    // Extract text from all blocks
+    const rawText = apiData.content
+      .filter(b => b.type === 'text')
+      .map(b => b.text)
+      .join('');
+
+    if (!rawText) throw new Error('Sem resposta da IA. Tente novamente.');
+
+    // Parse JSON robusto — nunca exibe JSON cru na tela
+    let data;
+    try {
+      let clean = rawText
+        .replace(/```json[\s\S]*?```/g, m => m.replace(/```json|```/g, ''))
+        .replace(/```[\s\S]*?```/g, m => m.replace(/```/g, ''))
+        .trim();
+
+      const jsonMatch = clean.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error('JSON não encontrado');
+      let jsonStr = jsonMatch[0];
+
+      try {
+        data = JSON.parse(jsonStr);
+      } catch {
+        // Tenta fechar JSON truncado
+        let opens = 0, openBr = 0;
+        for (const ch of jsonStr) {
+          if (ch === '{') opens++;
+          else if (ch === '}') opens--;
+          else if (ch === '[') openBr++;
+          else if (ch === ']') openBr--;
+        }
+        while (openBr > 0) { jsonStr += ']'; openBr--; }
+        while (opens > 0) { jsonStr += '}'; opens--; }
+        jsonStr = jsonStr.replace(/,\s*}/g, '}').replace(/,\s*]/g, ']');
+        data = JSON.parse(jsonStr);
+      }
+    } catch {
+      data = buildFallback(t1, t2);
+    }
+
+    hideLoading();
+    renderResult(data, query);
+    addToHistory(query, data);
+
+  } catch (err) {
+    hideLoading();
+    const box = document.getElementById('errorBox');
+    box.textContent = '⚠️ ' + (err.message || 'Erro ao analisar. Tente novamente.');
+    box.classList.add('active');
+  }
+}
+
+function buildFallback(t1, t2) {
+  return {
+    probabilities: { home: 45, draw: 28, away: 27 },
+    form: { home: [], away: [] },
+    goals: { avg: 2.4, over25: 55, btts: 48, expected: '2.3', likelyScore: '1-0' },
+    cards: { yellow1: '—', yellow2: '—', red1: '—', red2: '—' },
+    corners: { home: '—', away: '—' },
+    odds: [],
+    verdict: {
+      score: '?-?',
+      tip: 'Não foi possível processar todos os dados desta análise. Tente novamente.',
+      analysis: ''
+    },
+    fullAnalysis: '## Atenção\n\nNão foi possível carregar a análise completa. Por favor, tente novamente com o nome dos times bem escritos.'
+  };
+}
+
+// ── MÓDULO DE ACERTOS ──
+const ACERTOS_KEY = 'analista_pro_acertos';
+let currentAnalysisId = null; // ID da análise sendo exibida
+
+// ── INIT ──
+document.getElementById('matchInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') analyze();
+});
+
+renderHistory();
+
+function getAcertos() {
+  try { return JSON.parse(localStorage.getItem(ACERTOS_KEY) || '[]'); } catch { return []; }
+}
+function saveAcertos(items) {
+  localStorage.setItem(ACERTOS_KEY, JSON.stringify(items));
+}
+
+// Calcula status do acerto comparando previsão vs resultado real
+function calcularAcerto(predicted, real, probHome, probAway) {
+  const [pg1, pg2] = predicted.replace(/\s/g,'').split(/[-×x]/i).map(Number);
+  const [rg1, rg2] = real.replace(/\s/g,'').split(/[-×x]/i).map(Number);
+
+  if (isNaN(pg1)||isNaN(pg2)||isNaN(rg1)||isNaN(rg2)) return null;
+
+  const predWinner = pg1 > pg2 ? 'home' : pg1 < pg2 ? 'away' : 'draw';
+  const realWinner = rg1 > rg2 ? 'home' : rg1 < rg2 ? 'away' : 'draw';
+  const placarExato = pg1 === rg1 && pg2 === rg2;
+
+  // Acerto total = placar exato
+  // Acerto parcial = vencedor certo mas placar errado
+  // Erro = vencedor errado
+  let status, label, icon;
+  if (placarExato) {
+    status = 'acerto'; label = 'Placar Exato'; icon = '🎯';
+  } else if (predWinner === realWinner) {
+    status = 'parcial'; label = 'Resultado Certo'; icon = '✅';
+  } else {
+    status = 'erro'; label = 'Errou'; icon = '❌';
+  }
+
+  return { status, label, icon, placarExato, predWinner, realWinner };
+}
+
+function registrarResultado() {
+  const g1 = document.getElementById('regGol1').value;
+  const g2 = document.getElementById('regGol2').value;
+  if (g1 === '' || g2 === '') { alert('Digite o placar completo!'); return; }
+
+  const placarReal = g1 + '-' + g2;
+  const history = getHistory();
+  const entry = history.find(h => h.id === currentAnalysisId);
+  if (!entry) { alert('Análise não encontrada no histórico.'); return; }
+
+  const predScore = entry.data?.verdict?.score || '0-0';
+  const acerto = calcularAcerto(predScore, placarReal,
+    entry.data?.probabilities?.home, entry.data?.probabilities?.away);
+
+  // Salvar no histórico
+  entry.resultado = { placarReal, acerto, registradoEm: new Date().toISOString() };
+  saveHistory(history);
+
+  // Salvar na lista de acertos
+  const acertos = getAcertos();
+  const existing = acertos.findIndex(a => a.id === currentAnalysisId);
+  const acertoEntry = {
+    id: currentAnalysisId,
+    match: entry.match,
+    date: entry.date,
+    predScore,
+    placarReal,
+    acerto,
+    probHome: entry.data?.probabilities?.home,
+    probDraw: entry.data?.probabilities?.draw,
+    probAway: entry.data?.probabilities?.away,
+  };
+  if (existing >= 0) acertos[existing] = acertoEntry;
+  else acertos.unshift(acertoEntry);
+  saveAcertos(acertos);
+
+  renderHistory();
+  mostrarResultadoRegistrado(entry, acerto, placarReal);
+  updateSideAcertos();
+}
+
+function mostrarResultadoRegistrado(entry, acerto, placarReal) {
+  const form = document.getElementById('regResultadoForm');
+  const show = document.getElementById('regResultadoMostrar');
+  form.style.display = 'none';
+  show.style.display = 'block';
+
+  const badgeCls = acerto.status === 'acerto' ? 'badge-acerto' :
+                   acerto.status === 'parcial' ? 'badge-parcial' : 'badge-erro';
+
+  show.innerHTML = `
+    <div class="resultado-registrado">
+      <div>
+        <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted2);margin-bottom:4px">Resultado Real</div>
+        <div class="resultado-placar-real">${placarReal.replace('-',' × ')}</div>
+      </div>
+      <div class="resultado-status">
+        <div class="resultado-status-badge ${badgeCls}">${acerto.icon} ${acerto.label}</div>
+        <div class="resultado-detalhe">Previsão: ${entry.data?.verdict?.score || '?'}</div>
+      </div>
+      <button class="btn-limpar-resultado" onclick="limparResultado()">Alterar</button>
+    </div>`;
+}
+
+function limparResultado() {
+  document.getElementById('regResultadoForm').style.display = 'block';
+  document.getElementById('regResultadoMostrar').style.display = 'none';
+  document.getElementById('regGol1').value = '';
+  document.getElementById('regGol2').value = '';
+}
+
+// Chamar ao renderizar resultado para restaurar resultado já registrado
+function restoreResultado(historyId) {
+  currentAnalysisId = historyId;
+  const history = getHistory();
+  const entry = history.find(h => h.id === historyId);
+  document.getElementById('regResultadoForm').style.display = 'block';
+  document.getElementById('regResultadoMostrar').style.display = 'none';
+  document.getElementById('regGol1').value = '';
+  document.getElementById('regGol2').value = '';
+
+  if (entry?.resultado) {
+    mostrarResultadoRegistrado(entry, entry.resultado.acerto, entry.resultado.placarReal);
+  }
+}
+
+// ── DASHBOARD DE ACERTOS ──
+function calcStats() {
+  const acertos = getAcertos();
+  const total = acertos.length;
+  const exatos = acertos.filter(a => a.acerto?.status === 'acerto').length;
+  const parciais = acertos.filter(a => a.acerto?.status === 'parcial').length;
+  const erros = acertos.filter(a => a.acerto?.status === 'erro').length;
+  const pctTotal = total > 0 ? Math.round(((exatos + parciais) / total) * 100) : 0;
+  const pctExato = total > 0 ? Math.round((exatos / total) * 100) : 0;
+  return { total, exatos, parciais, erros, pctTotal, pctExato, acertos };
+}
+
+function updateSideAcertos() {
+  const s = calcStats();
+  const el = document.getElementById('sideAcertosContent');
+  if (s.total === 0) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:20px 0">Registre resultados<br>para ver o balanço</div>';
+    return;
+  }
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+      <div class="kpi-card" style="padding:12px 8px">
+        <div class="kpi-num green" style="font-size:28px">${s.pctTotal}%</div>
+        <div class="kpi-label">Acertos</div>
+      </div>
+      <div class="kpi-card" style="padding:12px 8px">
+        <div class="kpi-num" style="font-size:28px">${s.total}</div>
+        <div class="kpi-label">Analisados</div>
+      </div>
+      <div class="kpi-card" style="padding:12px 8px">
+        <div class="kpi-num green" style="font-size:24px">${s.exatos}</div>
+        <div class="kpi-label">Exatos 🎯</div>
+      </div>
+      <div class="kpi-card" style="padding:12px 8px">
+        <div class="kpi-num yellow" style="font-size:24px">${s.parciais}</div>
+        <div class="kpi-label">Parciais ✅</div>
+      </div>
+    </div>`;
+}
+
+function renderPizza(exatos, parciais, erros) {
+  const total = exatos + parciais + erros;
+  if (total === 0) return '<div style="color:var(--muted);font-size:13px">Sem dados ainda</div>';
+  const r = 60, cx = 70, cy = 70;
+  const data = [
+    { val: exatos, color: '#00e676', label: `Placar Exato (${exatos})` },
+    { val: parciais, color: '#ffd740', label: `Resultado Certo (${parciais})` },
+    { val: erros, color: '#ff5252', label: `Erros (${erros})` },
+  ].filter(d => d.val > 0);
+
+  let startAngle = -Math.PI / 2;
+  let paths = '';
+  for (const seg of data) {
+    const angle = (seg.val / total) * 2 * Math.PI;
+    const endAngle = startAngle + angle;
+    const x1 = cx + r * Math.cos(startAngle);
+    const y1 = cy + r * Math.sin(startAngle);
+    const x2 = cx + r * Math.cos(endAngle);
+    const y2 = cy + r * Math.sin(endAngle);
+    const large = angle > Math.PI ? 1 : 0;
+    paths += `<path d="M${cx},${cy} L${x1},${y1} A${r},${r} 0 ${large},1 ${x2},${y2} Z" fill="${seg.color}" opacity="0.85"/>`;
+    startAngle = endAngle;
+  }
+
+  const legend = data.map(d =>
+    `<div class="pizza-leg-item"><div class="pizza-dot" style="background:${d.color}"></div><span>${d.label}</span></div>`
+  ).join('');
+
+  return `<div class="pizza-wrap">
+    <svg class="pizza-svg" width="140" height="140" viewBox="0 0 140 140">
+      <circle cx="70" cy="70" r="60" fill="var(--card2)"/>
+      ${paths}
+      <circle cx="70" cy="70" r="28" fill="var(--card)"/>
+      <text x="70" y="74" text-anchor="middle" font-family="Bebas Neue" font-size="18" fill="#fff">${Math.round(((exatos+parciais)/total)*100)}%</text>
+    </svg>
+    <div class="pizza-legend">${legend}</div>
+  </div>`;
+}
+
+function showAcertosPage() {
+  const s = calcStats();
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('acertosPage').style.display = 'block';
+
+  let tableRows = '';
+  if (s.acertos.length === 0) {
+    tableRows = '<tr><td colspan="5"><div class="no-acertos">Nenhum resultado registrado ainda.<br><span style="font-size:12px">Faça uma análise e registre o resultado após o jogo.</span></div></td></tr>';
+  } else {
+    tableRows = s.acertos.map(a => {
+      const badgeCls = a.acerto?.status === 'acerto' ? 'badge-acerto' :
+                       a.acerto?.status === 'parcial' ? 'badge-parcial' : 'badge-erro';
+      return `<tr>
+        <td><div class="at-match">${a.match.replace(/—.*/,'').trim()}</div><div class="at-pred" style="font-size:11px">${a.date}</div></td>
+        <td class="at-pred">${a.predScore || '?'}</td>
+        <td class="at-real">${(a.placarReal||'?').replace('-',' × ')}</td>
+        <td><span class="resultado-status-badge ${badgeCls}" style="font-size:11px">${a.acerto?.icon} ${a.acerto?.label}</span></td>
+        <td style="color:var(--muted2);font-size:11px">${a.probHome ?? '?'}% / ${a.probDraw ?? '?'}% / ${a.probAway ?? '?'}%</td>
+      </tr>`;
+    }).join('');
+  }
+
+  document.getElementById('acertosPageContent').innerHTML = `
+    <div class="acertos-kpi">
+      <div class="kpi-card">
+        <div class="kpi-num">${s.total}</div>
+        <div class="kpi-label">Total Analisados</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-num green">${s.pctTotal}%</div>
+        <div class="kpi-label">Taxa de Acerto</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-num green">${s.exatos}</div>
+        <div class="kpi-label">🎯 Placar Exato</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-num yellow">${s.parciais}</div>
+        <div class="kpi-label">✅ Resultado Certo</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-num red">${s.erros}</div>
+        <div class="kpi-label">❌ Erros</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-num">${s.pctExato}%</div>
+        <div class="kpi-label">% Placar Exato</div>
+      </div>
+    </div>
+
+    ${renderPizza(s.exatos, s.parciais, s.erros)}
+
+    <div class="acertos-table-wrap">
+      <table class="acertos-table">
+        <thead>
+          <tr>
+            <th>Partida</th>
+            <th>Previsão</th>
+            <th>Real</th>
+            <th>Status</th>
+            <th>Prob. Casa/Emp/Fora</th>
+          </tr>
+        </thead>
+        <tbody>${tableRows}</tbody>
+      </table>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn-sec" onclick="fecharAcertosPage()">⟵ Voltar</button>
+      ${s.total > 0 ? '<button class="btn-sec" style="color:var(--r);border-color:rgba(255,82,82,0.3)" onclick="limparTodosAcertos()">🗑 Limpar todos os registros</button>' : ''}
+    </div>`;
+}
+
+function fecharAcertosPage() {
+  document.getElementById('acertosPage').style.display = 'none';
+  document.getElementById('result').style.display = 'block';
+}
+
+function limparTodosAcertos() {
+  if (!confirm('Tem certeza? Isso apaga todos os resultados registrados.')) return;
+  saveAcertos([]);
+  // Limpar resultado do histórico também
+  const history = getHistory();
+  history.forEach(h => delete h.resultado);
+  saveHistory(history);
+  renderHistory();
+  updateSideAcertos();
+  showAcertosPage();
+}
+
+function switchSideTab(tab) {
+  const btns = document.querySelectorAll('.sidebar-nav-btn');
+  btns.forEach((b, i) => b.classList.toggle('active', (i===0&&tab==='history')||(i===1&&tab==='acertos')));
+  document.getElementById('sideHistory').style.display = tab === 'history' ? 'block' : 'none';
+  document.getElementById('sideAcertos').style.display = tab === 'acertos' ? 'block' : 'none';
+}
+
+updateSideAcertos();
+</script>
+</body>
+</html>
